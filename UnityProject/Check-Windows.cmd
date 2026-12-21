@@ -1,0 +1,5 @@
+@echo off
+setlocal
+set "DPR_BUS_PROJECT=%~dp0"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $p=$env:DPR_BUS_PROJECT; $exe=Join-Path $p 'Builds\Windows\DprBusSimulator.exe'; $log=Join-Path $p 'DprBus-Smoke.log'; if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { Write-Error 'Build Windows x64 in Unity first.' }; if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log }; $quote=([char]34); $argsText='-batchmode -nographics -dprBusSmoke -logFile ' + $quote + $log + $quote; $u=Start-Process -FilePath $exe -ArgumentList $argsText -PassThru; if (!$u.WaitForExit(90000)) { $u.Kill(); Write-Error 'DPR Bus smoke timeout. See DprBus-Smoke.log.' }; if ($u.ExitCode -ne 0 -or !(Test-Path -LiteralPath $log) -or !(Select-String -Quiet -LiteralPath $log -Pattern 'DPR_BUS_SMOKE_PASS') -or (Select-String -Quiet -LiteralPath $log -Pattern 'DPR_BUS_SMOKE_FAIL')) { Write-Error 'DPR Bus smoke failed. See DprBus-Smoke.log.' }; Write-Output 'DPR BUS SMOKE PASS'"
+exit /b %errorlevel%
